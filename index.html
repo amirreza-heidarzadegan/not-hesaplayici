@@ -96,6 +96,8 @@
   input, select { min-width: 0; width: 100%; height: 44px; padding: 8px 10px; border-radius: 8px; border: 1px solid #d7e2da; background: #fdfefd; color: #192d26; font-size: 1rem; }
   input::placeholder { color: #607168; opacity: 1; }
   input[aria-invalid="true"] { border-color: #bb4d59; }
+  .attendance-exemption { display: flex; min-height: 34px; align-items: center; gap: 8px; }
+  .attendance-exemption input { width: 17px; height: 17px; margin: 0; accent-color: var(--green); }
   select { padding-right: 4px; }
   .course-name { border-color: transparent; background: transparent; }
   .result { border-radius: 9px; margin-top: 10px; padding: 9px 10px; background: var(--neutral); color: #475c50; font-size: .77rem; line-height: 1.4; overflow-wrap: anywhere; display: block; }
@@ -191,14 +193,14 @@
       <p>Final hedefini, devamsızlık hakkını ve dönem ortalamanı takip et.</p>
     </div>
     <div class="gpa">
-      <h2 id="gpa-label">Dönem ortalaması (GNO)</h2>
+      <h2 id="gpa-label">Girilen derslerin ortalaması</h2>
       <p><output id="gpa" aria-labelledby="gpa-label">—</output><span class="gpa-scale" id="gpa-scale"> / 4,00</span></p>
       <span class="gpa-status" id="honor" role="status">AKTS ve harf notu bekleniyor</span>
     </div>
   </section>
   <div class="stats" aria-label="Dönem özeti">
     <div class="stat"><strong id="course-count">0</strong><span>Eklenen ders</span></div>
-    <div class="stat"><strong id="credits-count">0</strong><span>GNO’ya katılan AKTS</span></div>
+    <div class="stat"><strong id="credits-count">0</strong><span>Ortalamaya katılan AKTS</span></div>
     <div class="stat" id="risk-stat"><strong id="risk-count">0</strong><span>Devam sınırındaki veya DZ ders</span></div>
   </div>
   <section aria-labelledby="courses-heading">
@@ -232,13 +234,13 @@
       <section class="course-panel">
         <h3 class="panel-title">Final hesabı</h3>
         <div class="fields">
-          <label>Vize notu<input data-field="midterm" type="text" inputmode="decimal" placeholder="0–100"></label>
+          <label>Dönem içi notu<input data-field="midterm" type="text" inputmode="decimal" placeholder="0–100"></label>
           <label>Tahmini final<input data-field="final" type="text" inputmode="decimal" placeholder="0–100"></label>
         </div>
         <details class="course-weights">
           <summary>Ders ağırlıkları</summary>
           <div class="fields">
-            <label>Vize ağırlığı (%)<input data-field="weight" type="text" inputmode="decimal"></label>
+            <label>Dönem içi ağırlık (%)<input data-field="weight" type="text" inputmode="decimal"></label>
             <output class="weight-output"></output>
           </div>
         </details>
@@ -246,22 +248,23 @@
         <output class="result predicted" aria-live="polite" hidden></output>
         <details class="makeup">
           <summary>Bütünleme hesabı</summary>
-          <p>Bütünleme notu final notunun yerine geçer.</p>
+          <p>Bütünleme notu final notunun yerine geçer. Sınav hakkı olan FF ve FG notlu öğrenciler katılabilir. Harf notu, finalde belirlenen aralıklara göre verilir.</p>
           <output class="result makeup-result" aria-live="polite"></output>
         </details>
       </section>
       <section class="course-panel">
         <h3 class="panel-title">Devamsızlık</h3>
         <div class="fields three">
-          <label class="span-all">Ders türü<select data-field="kind"><option value="theory">Teorik</option><option value="lab">Laboratuvar</option></select></label>
+          <label class="span-all">Ders türü<select data-field="kind"><option value="theory">Teorik</option><option value="lab">Uygulama / laboratuvar</option></select></label>
           <label>Toplam ders<input data-field="total" type="text" inputmode="numeric" placeholder="—"></label>
           <label>Yapılan ders<input data-field="held" type="text" inputmode="numeric" placeholder="—"></label>
           <label>Devamsızlık<input data-field="missed" type="text" inputmode="numeric" placeholder="—"></label>
+          <label class="attendance-exemption span-all"><input data-field="exempt" type="checkbox">Tekrar dersinde devam muafiyeti var</label>
         </div>
         <output class="result attendance" aria-live="polite"></output>
       </section>
       <section class="course-panel gno-panel">
-        <h3 class="panel-title">GNO katkısı</h3>
+        <h3 class="panel-title">Ortalamaya katkı</h3>
         <div class="fields">
           <label>AKTS<input data-field="credits" type="text" inputmode="decimal" placeholder="—"></label>
           <label>Harf notu<select data-field="letter"><option value="">Seç</option></select></label>
@@ -280,30 +283,34 @@
     <div class="dialog-content">
       <fieldset class="setting-group">
         <legend>Final ve dönem notu</legend>
+        <p class="hint">Hedef HBN kişisel bir hedeftir. Dönem içi nota vizeyle birlikte ödev ve diğer etkinlikler girebilir. Staj ve mezuniyet projesi gibi derslerin özel değerlendirme kurallarını kontrol et.</p>
+        <p class="hint">Üniversite yönergesindeki genel final ve bütünleme barajı 30’dur ve birim kararıyla yükseltilebilir. Varsayılan 50, Eczacılık için bildirilen uygulamayı yansıtır.</p>
         <div class="fields">
           <label>Hedef HBN<input name="target" type="text" inputmode="decimal" autofocus></label>
           <label>Final barajı<input name="finalMin" type="text" inputmode="decimal"></label>
-          <label>Varsayılan vize ağırlığı (%)<input name="weight" type="text" inputmode="decimal"></label>
+          <label>Varsayılan dönem içi ağırlık (%)<input name="weight" type="text" inputmode="decimal"></label>
           <label>Varsayılan final ağırlığı (%)<input id="settings-final-weight" type="text" readonly></label>
           <label>FF için HBN alt sınırı<input name="failBelow" type="text" inputmode="decimal"></label>
         </div>
       </fieldset>
       <fieldset class="setting-group">
         <legend>Asgari devam oranı</legend>
+        <p class="hint">Devam ve varsa uygulama başarı şartı önceki alımda sağlanmışsa tekrar dersinde devam muafiyeti uygulanabilir. Uygulama başarısı ve diğer sınava giriş koşulları ayrıca değerlendirilir.</p>
         <div class="fields">
           <label>Teorik ders (%)<input name="theory" type="text" inputmode="decimal"></label>
-          <label>Laboratuvar (%)<input name="lab" type="text" inputmode="decimal"></label>
+          <label>Uygulama / laboratuvar (%)<input name="lab" type="text" inputmode="decimal"></label>
         </div>
       </fieldset>
       <fieldset class="setting-group">
-        <legend>Harf notu ve GNO</legend>
-        <p class="hint">GNO hesabında ders satırında seçtiğin gerçek harf notunun katsayısı kullanılır.</p>
+        <legend>Harf notu ve ortalama</legend>
+        <p class="hint">Gerçek harf notunu gir. DNO için ilgili dönemin, GNO için transkriptindeki ortalamaya giren tüm dersleri ekle. FD seçeneği önceki kayıtlarla uyumluluk için sunulur.</p>
         <div class="grading" id="grade-settings">
           <span class="column-heading">Harf</span><span class="column-heading">Katsayı</span>
         </div>
       </fieldset>
       <fieldset class="setting-group">
         <legend>Onur alt sınırları</legend>
+        <p class="hint">Onur puan aralığı tek dönemin ortalamasına uygulanır. En az normal ders yükü, başarılı öğrenci statüsü, ilgili dönemlerde başarısız ders bulunmaması ve disiplin cezası almamış olma koşulları da aranır.</p>
         <div class="fields">
           <label>Onur<input name="honor" type="text" inputmode="decimal"></label>
           <label>Yüksek Onur<input name="highHonor" type="text" inputmode="decimal"></label>
@@ -325,15 +332,17 @@
 'use strict';
 
 const storageKey = 'cu-eczacilik-hesaplayici-v1';
-const letters = ['AA', 'BA', 'BB', 'CB', 'CC', 'DC', 'DD', 'FD', 'FF'];
+const gradedLetters = ['AA', 'BA', 'BB', 'CB', 'CC', 'DC', 'DD', 'FD', 'FF', 'FG', 'DZ', 'UB'];
+const unweightedLetters = ['MU', 'BL', 'BZ'];
+const failedLetters = ['FD', 'FF', 'FG', 'DZ', 'UB', 'BZ'];
 const defaults = {
   target: 50, finalMin: 50, weight: 40, failBelow: 35,
   theory: 70, lab: 80, honor: 3, highHonor: 3.5,
-  coefficients: { AA: 4, BA: 3.5, BB: 3, CB: 2.5, CC: 2, DC: 1.5, DD: 1, FD: .5, FF: 0 }
+  coefficients: { AA: 4, BA: 3.5, BB: 3, CB: 2.5, CC: 2, DC: 1.5, DD: 1, FD: .5, FF: 0, FG: 0, DZ: 0, UB: 0 }
 };
 const blankCourse = () => ({
   name: '', midterm: '', final: '', weight: '', kind: 'theory',
-  total: '', held: '', missed: '', credits: '', letter: ''
+  total: '', held: '', missed: '', credits: '', letter: '', exempt: false
 });
 const byId = (id) => document.getElementById(id);
 const courseList = byId('courses');
@@ -341,7 +350,6 @@ const settingsDialog = byId('settings');
 const settingsForm = byId('settings-form');
 const numbers = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 4 });
 const twoDecimals = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const epsilon = 1e-9;
 const format = (value) => numbers.format(value);
 const asPercent = (value) => '%' + format(value);
 let undoState;
@@ -392,6 +400,24 @@ function readNumber(raw, min, max, integer = false) {
   return pattern.test(value) && Number.isFinite(parsed) && parsed >= min && parsed <= max ? parsed : NaN;
 }
 
+function scaleDecimals(values) {
+  const parts = values.map((value) => {
+    const [mantissa, exponent = '0'] = String(value).split('e');
+    const [integer, fraction = ''] = mantissa.split('.');
+    return { digits: BigInt(integer + fraction), places: fraction.length - Number(exponent) };
+  });
+  const places = parts.reduce((largest, part) => Math.max(largest, part.places), 0);
+  return {
+    places,
+    scale: 10n ** BigInt(places),
+    units: parts.map((part) => part.digits * 10n ** BigInt(places - part.places))
+  };
+}
+
+function decimalValue(units, places) {
+  return Number(units + 'e-' + places);
+}
+
 function paint(element, tone, title = '', detail = '') {
   element.hidden = !title;
   element.className = 'result ' + element.dataset.result + (tone ? ' ' + tone : '');
@@ -407,23 +433,27 @@ function paint(element, tone, title = '', detail = '') {
   }
 }
 
-function getAttendance(total, held, missed, requirement) {
+function getAttendance(total, held, missed, requirement, exempt) {
   if (held !== null && total !== null && held > total) {
     return { tone: 'bad', title: 'Yapılan ders, toplam dersi aşamaz.', invalid: 'held' };
   }
   if (missed !== null && held !== null && missed > held) {
     return { tone: 'bad', title: 'Devamsızlık, yapılan dersi aşamaz.', invalid: 'missed' };
   }
-  if (total === null) return { title: 'Toplam ders sayısını gir.' };
-  const allowance = Math.floor(total * (100 - requirement) / 100 + epsilon);
+  const rate = held > 0 && missed !== null ? asPercent((held - missed) / held * 100) : '—';
+  const rateText = 'Devam oranı ' + rate;
+  if (exempt) return { title: 'Devam muafiyeti', detail: rateText };
+  if (total === null) return { title: 'Toplam ders sayısını gir.', detail: held !== null && missed !== null ? rateText : '' };
+  const { scale, units: [minimum] } = scaleDecimals([requirement]);
+  const percentBase = 100n * scale;
+  const allowance = Number(BigInt(total) * (percentBase - minimum) / percentBase);
   if (missed === null || held === null) {
     return { title: 'Toplam hak ' + format(allowance) + ' ders', detail: 'Kalan hak için yapılan ders ve devamsızlık sayılarını gir.' };
   }
 
   const remaining = allowance - missed;
-  const rate = held === 0 ? '—' : asPercent((held - missed) / held * 100);
   const detail = 'Toplam hak ' + format(allowance) + ' · Kullanılan ' + format(missed)
-    + ' · Kalan ' + format(remaining) + ' · Devam oranı ' + rate;
+    + ' · Kalan ' + format(remaining) + ' · ' + rateText;
   if (remaining < 0) return { tone: 'bad', title: 'DZ · Final ve bütünlemeye giremez', detail, blocked: true, risk: true };
   if (remaining === 0) return { tone: 'bad', title: 'DZ riski · Devamsızlık hakkı doldu', detail, risk: true };
   return { tone: remaining === 1 ? 'warn' : 'good', title: 'Kalan hak ' + format(remaining) + ' ders', detail };
@@ -431,28 +461,24 @@ function getAttendance(total, held, missed, requirement) {
 
 function requiredExam(midterm, weight, settings, blocked, exam) {
   if (blocked) return { tone: 'bad', title: 'DZ · Final ve bütünlemeye giremez' };
-  if (Number.isNaN(midterm) || Number.isNaN(weight)) return { tone: 'bad', title: 'Vize ve ağırlık 0–100 arasında olmalı.' };
-  if (midterm === null) return { title: 'Gereken ' + exam + ' notu için vize notunu gir.' };
+  if (Number.isNaN(midterm) || Number.isNaN(weight)) return { tone: 'bad', title: 'Dönem içi notu ve ağırlık 0–100 arasında olmalı.' };
+  if (midterm === null) return { title: 'Gereken ' + exam + ' notu için dönem içi notunu gir.' };
   const target = Math.max(settings.target, settings.failBelow);
-  const base = midterm * weight / 100;
-  const finalWeight = (100 - weight) / 100;
-  const raw = finalWeight > 0
-    ? Math.max(0, Math.ceil((target - base) / finalWeight - epsilon))
-    : (base + epsilon >= target ? 0 : Infinity);
-  const required = Math.max(raw, settings.finalMin);
-  if (required > 100) {
-    const highestHbn = base + 100 * finalWeight;
-    const passingBlocked = target <= defaults.target || highestHbn + epsilon < settings.failBelow;
-    const impossible = exam === 'bütünleme' ? 'Bütünlemeyle de geçilemez.'
-      : passingBlocked ? 'Bu vize ile geçmek mümkün değil, bütünleme gerekir.' : 'Bu vize ile hedef HBN’ye ulaşılamaz.';
+  const { scale, units: [midtermUnits, weightUnits, targetUnits] } = scaleDecimals([midterm, weight, target]);
+  const neededPoints = targetUnits * 100n * scale - midtermUnits * weightUnits;
+  const finalWeight = 100n * scale - weightUnits;
+  const divisor = finalWeight * scale;
+  const raw = neededPoints <= 0n ? 0n : divisor === 0n ? null : (neededPoints + divisor - 1n) / divisor;
+  if (raw === null || raw > 100n) {
     return {
-      tone: 'bad', title: impossible,
-      detail: Number.isFinite(raw) ? 'Hedef HBN ' + format(target) + ' için gereken ' + exam + ' notu ' + format(raw) + '.'
+      tone: 'bad', title: exam === 'bütünleme' ? 'Hedef HBN’ye bütünlemeyle de ulaşılamaz.' : 'Hedef HBN’ye finalle ulaşılamaz.',
+      detail: raw !== null ? 'Hedef HBN ' + format(target) + ' için gereken ' + exam + ' notu ' + format(raw) + '.'
         : 'Final ağırlığı %0 ve vize katkısı ' + format(target) + ' HBN hedefinin altında.'
     };
   }
+  const required = Math.max(Number(raw), settings.finalMin);
   const notes = [];
-  if (raw < settings.finalMin) notes.push('Ortalama için ' + format(raw) + ' yeterli ama kural gereği en az ' + format(settings.finalMin) + '.');
+  if (Number(raw) < settings.finalMin) notes.push('Hedef HBN için ' + format(raw) + ' yeterli. Baraj ' + format(settings.finalMin) + '.');
   if (settings.target < settings.failBelow) notes.push('Hesapta FF sınırı olan ' + format(settings.failBelow) + ' esas alındı.');
   return {
     tone: required >= 80 ? 'warn' : 'good',
@@ -464,20 +490,28 @@ function requiredExam(midterm, weight, settings, blocked, exam) {
 function predictedResult(midterm, final, weight, settings, blocked) {
   if ([midterm, final, weight].some(Number.isNaN)) return { tone: 'bad', title: 'Notlar ve ağırlık 0–100 arasında olmalı.' };
   if (final === null) return {};
-  if (midterm === null) return { title: 'HBN için vize notunu da gir.' };
-  const hbn = (midterm * weight + final * (100 - weight)) / 100;
-  let status = 'Geçer';
+  if (midterm === null) return { title: 'HBN için dönem içi notunu da gir.' };
+  const { places, scale, units: [midtermUnits, finalUnits, weightUnits, floorUnits, targetUnits] } =
+    scaleDecimals([midterm, final, weight, settings.failBelow, settings.target]);
+  const percentBase = 100n * scale;
+  const weighted = midtermUnits * weightUnits + finalUnits * (percentBase - weightUnits);
+  const hbn = decimalValue(weighted, 2 * places + 2);
+  const hbnLabel = Number(format(hbn).replace(',', '.')) === hbn ? format(hbn) : '≈' + format(hbn);
+  let status = 'Hedef ve sayısal eşikler sağlandı';
+  let failed = true;
   if (blocked) {
     status = 'DZ';
   } else if (final < settings.finalMin) {
     status = 'Final barajının altında';
-  } else if (hbn + epsilon < settings.failBelow) {
+  } else if (weighted < floorUnits * percentBase) {
     status = 'HBN FF sınırının altında';
+  } else {
+    failed = false;
+    if (weighted < targetUnits * percentBase) status = 'Sayısal eşikler sağlandı · Hedefin altında';
   }
-  const failed = status !== 'Geçer';
-  const tone = failed ? 'bad' : (hbn + epsilon < settings.target ? 'warn' : 'good');
+  const tone = failed ? 'bad' : (weighted < targetUnits * percentBase ? 'warn' : 'good');
   return {
-    tone, title: 'Tahmini HBN ' + format(hbn) + ' · ' + status, failed
+    tone, title: 'Tahmini HBN ' + hbnLabel + ' · ' + status, failed
   };
 }
 
@@ -498,7 +532,7 @@ function updateCourse(card, course) {
     ? { tone: 'bad', title: 'Toplam ders için pozitif bir tam sayı gir.' }
     : [held, missed].some(Number.isNaN)
       ? { tone: 'bad', title: 'Yapılan ders ve devamsızlık için negatif olmayan tam sayı gir.' }
-      : getAttendance(total, held, missed, settings[course.kind]);
+      : getAttendance(total, held, missed, settings[course.kind], course.exempt);
 
   Object.entries(values).forEach(([field, value]) => {
     card.querySelector('[data-field="' + field + '"]').setAttribute('aria-invalid', String(Number.isNaN(value) || attendance.invalid === field));
@@ -510,8 +544,9 @@ function updateCourse(card, course) {
   const predicted = predictedResult(midterm, final, weight, settings, attendance.blocked);
   const makeup = requiredExam(midterm, weight, settings, attendance.blocked, 'bütünleme');
   const makeupDetails = card.querySelector('.makeup');
-  if (predicted.failed && makeupDetails.dataset.failed !== 'true') makeupDetails.open = true;
-  makeupDetails.dataset.failed = String(Boolean(predicted.failed));
+  const needsMakeup = Boolean(predicted.failed) || ['FF', 'FG'].includes(course.letter);
+  if (needsMakeup && makeupDetails.dataset.failed !== 'true') makeupDetails.open = true;
+  makeupDetails.dataset.failed = String(needsMakeup);
   paint(card.querySelector('.needed'), needed.tone, needed.title, needed.detail);
   paint(card.querySelector('.predicted'), predicted.tone, predicted.title);
   paint(card.querySelector('.makeup-result'), makeup.tone, makeup.title, makeup.detail);
@@ -522,39 +557,51 @@ function updateCourse(card, course) {
   const coefficient = settings.coefficients[course.letter];
   if (Number.isNaN(credits)) {
     paint(points, 'bad', 'AKTS için geçerli bir sayı gir.');
+  } else if (unweightedLetters.includes(course.letter)) {
+    paint(points, '', course.letter + ' için katsayı yok. Ortalamaya katılmaz.');
   } else if (credits === null || coefficient === undefined) {
-    paint(points, '', 'GNO için AKTS ve harf notu gir.');
+    paint(points, '', 'Ortalama için AKTS ve harf notu gir.');
   } else if (credits === 0) {
-    paint(points, '', '0 AKTS’li ders GNO’ya katılmaz.');
+    paint(points, '', '0 AKTS’li ders ortalamaya katılmaz.');
   } else {
-    paint(points, '', format(credits * coefficient) + ' ağırlıklı puan', format(credits) + ' AKTS × ' + format(coefficient));
+    const calculation = format(credits) + ' AKTS × ' + format(coefficient);
+    const note = ['DC', 'DD'].includes(course.letter) ? ' · Mezuniyet için GNO en az 2,00 olmalı.' : '';
+    paint(points, '', format(credits * coefficient) + ' ağırlıklı puan', calculation + note);
   }
 }
 
 function updateSummary() {
   const { courses, settings } = state;
-  let totalCredits = 0;
-  let totalPoints = 0;
+  const gradeValues = [];
   for (const course of courses) {
     const credits = readNumber(course.credits, 0, Number.MAX_SAFE_INTEGER);
     const coefficient = settings.coefficients[course.letter];
     if (credits > 0 && coefficient !== undefined) {
-      totalCredits += credits;
-      totalPoints += credits * coefficient;
+      gradeValues.push(credits, coefficient);
     }
   }
+  const { scale, places, units } = scaleDecimals(gradeValues);
+  let totalCredits = 0n;
+  let totalPoints = 0n;
+  for (let index = 0; index < units.length; index += 2) {
+    totalCredits += units[index];
+    totalPoints += units[index] * units[index + 1];
+  }
+  const denominator = totalCredits * scale;
+  const average = denominator ? Number((200n * totalPoints + denominator) / (2n * denominator)) / 100 : null;
   const risk = courseList.querySelectorAll('[data-risk="true"]').length;
-  const average = totalCredits ? Math.round((totalPoints / totalCredits + epsilon) * 100) / 100 : null;
   const honor = byId('honor');
+  const failedCourse = courses.some((course) => failedLetters.includes(course.letter));
   const honorText = average === null ? 'AKTS ve harf notu bekleniyor'
-    : average >= settings.highHonor ? 'Yüksek Onur'
-    : average >= settings.honor ? 'Onur' : 'Onur sınırının altında';
+    : failedCourse ? 'Başarısız not var · Onur koşulu sağlanmıyor'
+    : average >= settings.highHonor ? 'Yüksek onur puan aralığı'
+    : average >= settings.honor ? 'Onur puan aralığı' : 'Onur sınırının altında';
   byId('gpa').textContent = average === null ? '—' : twoDecimals.format(average);
   byId('gpa-scale').textContent = ' / ' + twoDecimals.format(Math.max(...Object.values(settings.coefficients)));
   if (honor.textContent !== honorText) honor.textContent = honorText;
-  honor.classList.toggle('honors', average !== null && average >= settings.honor);
+  honor.classList.toggle('honors', !failedCourse && average !== null && average >= settings.honor);
   byId('course-count').textContent = format(courses.length);
-  byId('credits-count').textContent = format(totalCredits);
+  byId('credits-count').textContent = format(decimalValue(totalCredits, places));
   byId('risk-count').textContent = format(risk);
   byId('risk-stat').classList.toggle('risk', risk > 0);
   byId('rules-summary').textContent = 'Hedef HBN ' + format(settings.target) + ' · Final barajı ' + format(settings.finalMin);
@@ -565,13 +612,16 @@ function createCourseCard(course) {
   const fragment = byId('course-template').content.cloneNode(true);
   const card = fragment.firstElementChild;
   const letterSelect = card.querySelector('[data-field="letter"]');
-  for (const letter of letters) letterSelect.add(new Option(letter, letter));
-  for (const field of card.querySelectorAll('[data-field]')) field.value = course[field.dataset.field];
+  for (const letter of [...gradedLetters, ...unweightedLetters]) letterSelect.add(new Option(letter, letter));
+  for (const field of card.querySelectorAll('[data-field]')) {
+    if (field.type === 'checkbox') field.checked = course[field.dataset.field];
+    else field.value = course[field.dataset.field];
+  }
   for (const output of card.querySelectorAll('.result')) output.dataset.result = output.classList[1];
   const update = (event) => {
     const field = event.target.dataset.field;
     if (!field) return;
-    course[field] = event.target.value;
+    course[field] = event.target.type === 'checkbox' ? event.target.checked : event.target.value;
     dismissUndo();
     updateCourse(card, course);
     updateSummary();
@@ -604,7 +654,9 @@ function renameCards() {
 }
 
 function renderCourses() {
-  courseList.replaceChildren(...state.courses.map(createCourseCard));
+  const fragment = document.createDocumentFragment();
+  for (const course of state.courses) fragment.append(createCourseCard(course));
+  courseList.replaceChildren(fragment);
   renameCards();
   updateSummary();
 }
@@ -628,7 +680,7 @@ function dismissUndo() {
 
 function setupSettings() {
   const grid = byId('grade-settings');
-  for (const letter of letters) {
+  for (const letter of gradedLetters) {
     const name = document.createElement('strong');
     name.className = 'column-heading';
     name.textContent = letter;
@@ -683,7 +735,7 @@ function saveSettings(event) {
   for (const key of ['target', 'finalMin', 'weight', 'failBelow', 'theory', 'lab', 'honor', 'highHonor']) {
     settings[key] = settingValue(fields[key], ['honor', 'highHonor'].includes(key) ? 4 : 100);
   }
-  for (const letter of letters) {
+  for (const letter of gradedLetters) {
     settings.coefficients[letter] = settingValue(fields['coeff-' + letter], 4);
   }
   if (!invalidInput && settings.highHonor < settings.honor) {
