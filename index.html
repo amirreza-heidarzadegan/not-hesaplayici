@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f6f8f5">
+<title>Eczacılık Fakültesi Not ve Devamsızlık Hesaplayıcı</title>
+<style>
+  :root {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #192d26;
+    background: #f5f7f3;
+    --surface: #fff;
+    --muted: #53665e;
+    --line: #dde6df;
+    --green: #175740;
+    --green-dark: #103c2e;
+    --good: #15563c;
+    --good-bg: #eaf6ee;
+    --warn: #754605;
+    --warn-bg: #fff3d9;
+    --bad: #952c37;
+    --bad-bg: #fff0ef;
+    --neutral: #eef3ef;
+    font-synthesis: none;
+    -webkit-text-size-adjust: 100%;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; min-width: 0; }
+  h1, h2, h3, p { margin: 0; }
+  button, input, select { font: inherit; }
+  button { cursor: pointer; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid #42856d; outline-offset: 3px; }
+  .wrap { width: min(1160px, calc(100% - 64px)); margin-inline: auto; }
+  .topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .topbar .wrap { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark { position: relative; display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 13px; background: var(--green-dark); }
+  .brand-mark::before, .brand-mark::after { content: ""; position: absolute; border-radius: 2px; background: #d0edb9; }
+  .brand-mark::before { width: 19px; height: 5px; }
+  .brand-mark::after { width: 5px; height: 19px; }
+  .brand strong, .brand small { display: block; }
+  .brand strong { font-size: .92rem; line-height: 1.25; }
+  .brand small { color: var(--muted); font-size: .76rem; margin-top: 3px; }
+  .button { min-height: 44px; border: 1px solid transparent; border-radius: 10px; padding: 8px 15px; display: inline-flex; justify-content: center; align-items: center; gap: 8px; font-weight: 650; font-size: .86rem; background: var(--surface); color: inherit; white-space: nowrap; }
+  .button.outline { border-color: #d8e2da; }
+  .button.outline:hover { background: var(--neutral); }
+  .button.primary { background: var(--green); color: #fff; }
+  .button.primary:hover { background: var(--green-dark); }
+  .button.text { background: transparent; color: var(--muted); }
+  .button.text:hover { background: var(--bad-bg); color: var(--bad); }
+  .button .symbol { font-size: 1.2em; line-height: 1; }
+  main { padding-top: 31px; }
+  .hero { position: relative; isolation: isolate; overflow: hidden; border-radius: 23px; padding: 41px 46px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, 248px); align-items: center; gap: 30px; color: white; background: linear-gradient(113deg, #133b30, #1b5943); }
+  .hero::before { content: ""; position: absolute; z-index: -1; right: -60px; top: -138px; width: 480px; aspect-ratio: 1; border-radius: 50%; background: repeating-radial-gradient(circle at center, transparent 0 25px, #d8ebcf20 26px 27px); mask-image: linear-gradient(108deg, transparent 5%, #000 60%); pointer-events: none; }
+  .eyebrow { display: flex; align-items: center; gap: 8px; color: #d4edc5; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #c6e5ad; }
+  h1 { font-size: clamp(1.8rem, 4.1vw, 3rem); line-height: 1.08; letter-spacing: -.055em; margin: 12px 0 14px; max-width: 720px; text-wrap: balance; }
+  .hero-copy > p:last-child { color: #d9e9df; font-size: .92rem; line-height: 1.55; }
+  .gpa { border: 1px solid #ffffff4a; background: #123a2ed9; border-radius: 17px; padding: 20px; min-width: 0; }
+  .gpa h2 { font-weight: 560; color: #dcf0e1; font-size: .85rem; }
+  .gpa p { margin: 5px 0 10px; color: #cff0b6; font-variant-numeric: tabular-nums; }
+  .gpa output { font-size: 2.5rem; font-weight: 720; letter-spacing: -.065em; line-height: 1.1; }
+  .gpa-scale { color: #c3dcd0; font-size: .84rem; margin-left: 4px; }
+  .gpa-status { display: inline-block; padding: 4px 8px; border-radius: 6px; color: #e1efe5; background: #ffffff20; font-size: .74rem; line-height: 1.35; }
+  .gpa-status.honors { background: #d4edc5; color: #163f30; font-weight: 700; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 16px 0 33px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+  .stat { padding: 14px 20px; display: flex; align-items: center; gap: 11px; }
+  .stat + .stat { border-inline-start: 1px solid var(--line); }
+  .stat strong { color: var(--green-dark); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: .82rem; line-height: 1.25; }
+  .stat.risk strong { color: var(--bad); }
+  .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+  .section-heading h2 { font-size: 1.43rem; letter-spacing: -.04em; }
+  .section-heading p { font-size: .84rem; color: var(--muted); margin-top: 4px; }
+  .actions { display: flex; gap: 8px; align-items: center; }
+  .courses { display: grid; gap: 15px; }
+  .course { min-width: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden; box-shadow: 0 2px 6px #133b3006; }
+  .course-header { display: flex; align-items: center; gap: 12px; padding: 14px 19px; background: #fbfcfa; border-bottom: 1px solid var(--line); }
+  .course-index { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: #e7f0e7; color: var(--green-dark); font-size: .8rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .course-name { width: min(100%, 420px); min-width: 0; border-color: transparent; background: transparent; font-weight: 680; }
+  .course-name:hover { border-color: var(--line); }
+  .course-name::placeholder { color: var(--muted); opacity: 1; }
+  .delete { margin-left: auto; }
+  .course-body { display: grid; grid-template-columns: 1fr 1.24fr .83fr; }
+  .course-panel { padding: 19px; min-width: 0; }
+  .course-panel + .course-panel { border-inline-start: 1px solid var(--line); }
+  .panel-title { display: flex; align-items: center; gap: 8px; margin-bottom: 13px; font-size: .93rem; font-weight: 730; }
+  .panel-title::before { content: ""; width: 5px; height: 13px; border-radius: 3px; background: #4a866d; }
+  .fields { display: grid; gap: 9px 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .span-all { grid-column: 1 / -1; }
+  label { display: grid; min-width: 0; align-content: start; gap: 5px; color: var(--muted); font-weight: 620; font-size: .75rem; line-height: 1.25; }
+  input, select { min-width: 0; width: 100%; height: 44px; padding: 8px 10px; border-radius: 8px; border: 1px solid #d7e2da; background: #fdfefd; color: #192d26; font-size: 1rem; }
+  input::placeholder { color: #607168; opacity: 1; }
+  input[aria-invalid="true"] { border-color: #bb4d59; }
+  select { padding-right: 4px; }
+  .course-name { border-color: transparent; background: transparent; }
+  .result { border-radius: 9px; margin-top: 10px; padding: 9px 10px; background: var(--neutral); color: #475c50; font-size: .77rem; line-height: 1.4; overflow-wrap: anywhere; display: block; }
+  .result strong { display: block; font-weight: 750; }
+  .result.good { color: var(--good); background: var(--good-bg); }
+  .result.warn { color: var(--warn); background: var(--warn-bg); }
+  .result.bad { color: var(--bad); background: var(--bad-bg); }
+  .result-note { display: block; margin-top: 3px; }
+  .course-weights, .makeup { margin-top: 10px; color: var(--muted); font-size: .75rem; }
+  summary { cursor: pointer; padding: 5px 0; width: fit-content; }
+  .course-weights[open] summary { margin-bottom: 5px; }
+  .course-weights > .fields { align-items: end; }
+  .makeup > p { line-height: 1.4; }
+  .weight-output { color: var(--muted); align-self: center; padding-top: 18px; }
+  .empty { padding: 32px 20px; border: 1px dashed #b8cbbf; border-radius: 15px; background: #fcfdfa; text-align: center; }
+  .empty h3 { font-size: 1.03rem; }
+  .empty p { color: var(--muted); margin: 7px 0 15px; font-size: .86rem; }
+  footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; margin-top: 22px; padding: 16px 0 24px; color: var(--muted); font-size: .75rem; line-height: 1.5; border-top: 1px solid var(--line); }
+  footer .save { display: flex; align-items: baseline; gap: 6px; }
+  footer .save::before { content: ""; height: 6px; width: 6px; flex: none; border-radius: 50%; background: #428361; }
+  footer .save.failed { color: var(--bad); }
+  footer .save.failed::before { background: var(--bad); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  dialog { width: min(650px, calc(100% - 24px)); max-height: calc(100% - 24px); border: 1px solid var(--line); border-radius: 17px; padding: 0; color: inherit; background: var(--surface); box-shadow: 0 15px 70px #0b221a40; overscroll-behavior: contain; }
+  dialog::backdrop { background: #0b221a95; }
+  .dialog-header, .dialog-footer { padding: 14px 22px; background: #fbfcfa; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .dialog-header { border-bottom: 1px solid var(--line); }
+  .dialog-header h2 { font-size: 1.25rem; letter-spacing: -.035em; }
+  .dialog-footer { border-top: 1px solid var(--line); justify-content: flex-end; flex-wrap: wrap; }
+  .dialog-content { display: grid; gap: 17px; padding: 16px 22px; }
+  .setting-group { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: 9px; font-size: .95rem; font-weight: 750; }
+  .setting-group .hint { margin-bottom: 9px; color: var(--muted); font-size: .77rem; line-height: 1.4; }
+  .setting-group + .setting-group { border-top: 1px solid var(--line); padding-top: 12px; }
+  .grading { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 5px 10px; }
+  .grading .column-heading { color: var(--muted); font-size: .75rem; font-weight: 650; }
+  .grading input { height: 40px; }
+  .settings-error { margin: 0 22px 12px; }
+  .toast { position: fixed; z-index: 2; right: 16px; bottom: 16px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; width: max-content; max-width: calc(100% - 32px); background: var(--green-dark); color: #fff; border-radius: 12px; padding: 8px 10px 8px 14px; box-shadow: 0 5px 22px #0b221a30; font-size: .85rem; }
+  .toast .button { color: var(--green-dark); }
+  @media (max-width: 940px) {
+    .wrap { width: calc(100% - 40px); }
+    .course-body { grid-template-columns: 1fr 1fr; }
+    .course-panel.gno-panel { grid-column: 1 / -1; border-inline-start: 0; border-top: 1px solid var(--line); }
+    .gno-panel .fields { max-width: 450px; }
+    .hero { padding: 32px; }
+  }
+  @media (max-width: 600px) {
+    .wrap { width: calc(100% - 28px); }
+    .topbar .wrap { min-height: 66px; gap: 8px; }
+    .brand { gap: 8px; }
+    .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
+    .brand strong { font-size: .79rem; }
+    .brand small { font-size: .69rem; }
+    .button { padding-inline: 10px; }
+    main { padding-top: 16px; }
+    .hero { grid-template-columns: 1fr; border-radius: 17px; padding: 22px; gap: 16px; }
+    .hero::before { right: -190px; top: -102px; }
+    h1 { margin: 9px 0 10px; }
+    .gpa { padding: 13px; }
+    .gpa output { font-size: 2rem; }
+    .gpa p { margin: 3px 0 6px; }
+    .stats { margin: 12px 0 22px; }
+    .stat { padding: 9px 8px; flex-direction: column; align-items: flex-start; gap: 2px; }
+    .stat strong { font-size: 1.15rem; }
+    .stat span { font-size: .7rem; }
+    .section-heading { flex-wrap: wrap; }
+    .actions { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+    .course-weights summary, .makeup summary { min-height: 44px; align-content: center; }
+    .course-header { padding: 9px 11px; gap: 6px; }
+    .course-body { grid-template-columns: 1fr; }
+    .course-panel { padding: 14px; }
+    .course-panel + .course-panel { border-inline-start: 0; border-top: 1px solid var(--line); }
+    .dialog-header, .dialog-footer, .dialog-content { padding-inline: 13px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div><strong>Çukurova Üniversitesi</strong><small>Eczacılık Fakültesi</small></div>
+    </div>
+    <button class="button outline" id="open-settings" type="button"><span class="symbol" aria-hidden="true">⚙</span> Ayarlar</button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="page-title">
+    <div class="hero-copy">
+      <p class="eyebrow">1–5. sınıf öğrencileri için</p>
+      <h1 id="page-title">Eczacılık Fakültesi Not ve Devamsızlık Hesaplayıcı</h1>
+      <p>Final hedefini, devamsızlık hakkını ve dönem ortalamanı takip et.</p>
+    </div>
+    <div class="gpa">
+      <h2 id="gpa-label">Dönem ortalaması (GNO)</h2>
+      <p><output id="gpa" aria-labelledby="gpa-label">—</output><span class="gpa-scale" id="gpa-scale"> / 4,00</span></p>
+      <span class="gpa-status" id="honor" role="status">AKTS ve harf notu bekleniyor</span>
+    </div>
+  </section>
+  <div class="stats" aria-label="Dönem özeti">
+    <div class="stat"><strong id="course-count">0</strong><span>Eklenen ders</span></div>
+    <div class="stat"><strong id="credits-count">0</strong><span>GNO’ya katılan AKTS</span></div>
+    <div class="stat" id="risk-stat"><strong id="risk-count">0</strong><span>Devam sınırındaki veya DZ ders</span></div>
+  </div>
+  <section aria-labelledby="courses-heading">
+    <div class="section-heading">
+      <div><h2 id="courses-heading">Derslerim</h2><p id="rules-summary"></p></div>
+      <div class="actions">
+        <button class="button text" id="clear-all" type="button">Tümünü temizle</button>
+        <button class="button primary" id="add-course" type="button"><span class="symbol" aria-hidden="true">+</span> Ders ekle</button>
+      </div>
+    </div>
+    <div id="courses" class="courses"></div>
+    <div id="empty" class="empty" hidden>
+      <h3>Henüz ders eklemedin</h3>
+      <p>Hesaplamaya başlamak için bir ders ekle.</p>
+      <button class="button outline" id="empty-add" type="button"><span class="symbol" aria-hidden="true">+</span> Ders ekle</button>
+    </div>
+  </section>
+  <footer>
+    <p>Bu araç bilgilendirme amaçlıdır; resmî kurallar için fakülte duyurularına bakınız.</p>
+    <p class="save" id="save-status">Veriler bu tarayıcıda saklanır.</p>
+  </footer>
+</main>
+<template id="course-template">
+  <article class="course">
+    <header class="course-header">
+      <span class="course-index" aria-hidden="true"></span>
+      <input class="course-name" data-field="name" aria-label="Ders adı" maxlength="140" placeholder="Ders adı">
+      <button class="button text delete" type="button">Dersi sil</button>
+    </header>
+    <div class="course-body">
+      <section class="course-panel">
+        <h3 class="panel-title">Final hesabı</h3>
+        <div class="fields">
+          <label>Vize notu<input data-field="midterm" type="text" inputmode="decimal" placeholder="0–100"></label>
+          <label>Tahmini final<input data-field="final" type="text" inputmode="decimal" placeholder="0–100"></label>
+        </div>
+        <details class="course-weights">
+          <summary>Ders ağırlıkları</summary>
+          <div class="fields">
+            <label>Vize ağırlığı (%)<input data-field="weight" type="text" inputmode="decimal"></label>
+            <output class="weight-output"></output>
+          </div>
+        </details>
+        <output class="result needed" aria-live="polite"></output>
+        <output class="result predicted" aria-live="polite" hidden></output>
+        <details class="makeup">
+          <summary>Bütünleme hesabı</summary>
+          <p>Bütünleme notu final notunun yerine geçer.</p>
+          <output class="result makeup-result" aria-live="polite"></output>
+        </details>
+      </section>
+      <section class="course-panel">
+        <h3 class="panel-title">Devamsızlık</h3>
+        <div class="fields three">
+          <label class="span-all">Ders türü<select data-field="kind"><option value="theory">Teorik</option><option value="lab">Laboratuvar</option></select></label>
+          <label>Toplam ders<input data-field="total" type="text" inputmode="numeric" placeholder="—"></label>
+          <label>Yapılan ders<input data-field="held" type="text" inputmode="numeric" placeholder="—"></label>
+          <label>Devamsızlık<input data-field="missed" type="text" inputmode="numeric" placeholder="—"></label>
+        </div>
+        <output class="result attendance" aria-live="polite"></output>
+      </section>
+      <section class="course-panel gno-panel">
+        <h3 class="panel-title">GNO katkısı</h3>
+        <div class="fields">
+          <label>AKTS<input data-field="credits" type="text" inputmode="decimal" placeholder="—"></label>
+          <label>Harf notu<select data-field="letter"><option value="">Seç</option></select></label>
+        </div>
+        <output class="result points" aria-live="polite"></output>
+      </section>
+    </div>
+  </article>
+</template>
+<dialog id="settings" aria-labelledby="settings-title">
+  <form id="settings-form" novalidate>
+    <div class="dialog-header">
+      <h2 id="settings-title">Hesaplama ayarları</h2>
+      <button class="button outline" type="button" id="close-settings">Kapat</button>
+    </div>
+    <div class="dialog-content">
+      <fieldset class="setting-group">
+        <legend>Final ve dönem notu</legend>
+        <div class="fields">
+          <label>Hedef HBN<input name="target" type="text" inputmode="decimal" autofocus></label>
+          <label>Final barajı<input name="finalMin" type="text" inputmode="decimal"></label>
+          <label>Varsayılan vize ağırlığı (%)<input name="weight" type="text" inputmode="decimal"></label>
+          <label>Varsayılan final ağırlığı (%)<input id="settings-final-weight" type="text" readonly></label>
+          <label>FF için HBN alt sınırı<input name="failBelow" type="text" inputmode="decimal"></label>
+        </div>
+      </fieldset>
+      <fieldset class="setting-group">
+        <legend>Asgari devam oranı</legend>
+        <div class="fields">
+          <label>Teorik ders (%)<input name="theory" type="text" inputmode="decimal"></label>
+          <label>Laboratuvar (%)<input name="lab" type="text" inputmode="decimal"></label>
+        </div>
+      </fieldset>
+      <fieldset class="setting-group">
+        <legend>Harf notu ve GNO</legend>
+        <p class="hint">GNO hesabında ders satırında seçtiğin gerçek harf notunun katsayısı kullanılır.</p>
+        <div class="grading" id="grade-settings">
+          <span class="column-heading">Harf</span><span class="column-heading">Katsayı</span>
+        </div>
+      </fieldset>
+      <fieldset class="setting-group">
+        <legend>Onur alt sınırları</legend>
+        <div class="fields">
+          <label>Onur<input name="honor" type="text" inputmode="decimal"></label>
+          <label>Yüksek Onur<input name="highHonor" type="text" inputmode="decimal"></label>
+        </div>
+      </fieldset>
+    </div>
+    <p class="result bad settings-error" id="settings-error" role="alert" hidden></p>
+    <div class="dialog-footer">
+      <button class="button outline" type="button" id="reset-settings">Varsayılanları yükle</button>
+      <button class="button primary" type="submit">Ayarları kaydet</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="clear-toast" hidden>
+  <span role="status">Dersler ve ayarlar temizlendi.</span>
+  <button class="button" id="undo" type="button">Geri al</button>
+</div>
+<script>
+'use strict';
+
+const storageKey = 'cu-eczacilik-hesaplayici-v1';
+const letters = ['AA', 'BA', 'BB', 'CB', 'CC', 'DC', 'DD', 'FD', 'FF'];
+const defaults = {
+  target: 50, finalMin: 50, weight: 40, failBelow: 35,
+  theory: 70, lab: 80, honor: 3, highHonor: 3.5,
+  coefficients: { AA: 4, BA: 3.5, BB: 3, CB: 2.5, CC: 2, DC: 1.5, DD: 1, FD: .5, FF: 0 }
+};
+const blankCourse = () => ({
+  name: '', midterm: '', final: '', weight: '', kind: 'theory',
+  total: '', held: '', missed: '', credits: '', letter: ''
+});
+const byId = (id) => document.getElementById(id);
+const courseList = byId('courses');
+const settingsDialog = byId('settings');
+const settingsForm = byId('settings-form');
+const numbers = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 4 });
+const twoDecimals = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const epsilon = 1e-9;
+const format = (value) => numbers.format(value);
+const asPercent = (value) => '%' + format(value);
+let undoState;
+let storageWorking = true;
+let state = loadState();
+
+function loadState() {
+  try {
+    const data = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
+    if (data && Array.isArray(data.courses)) {
+      const saved = data.settings ?? {};
+      const settings = Object.fromEntries(
+        Object.entries(defaults).map(([key, value]) => [key, saved[key] ?? value])
+      );
+      settings.coefficients = { ...defaults.coefficients, ...saved.coefficients };
+      return {
+        settings,
+        courses: data.courses.map((course) => ({ ...blankCourse(), ...course }))
+      };
+    }
+  } catch {
+    storageWorking = false;
+  }
+  return { settings: defaults, courses: [blankCourse()] };
+}
+
+function showStorageStatus() {
+  const status = byId('save-status');
+  status.textContent = storageWorking ? 'Veriler bu tarayıcıda saklanır.' : 'Tarayıcı verileri saklayamadı.';
+  status.classList.toggle('failed', !storageWorking);
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(state));
+    storageWorking = true;
+  } catch {
+    storageWorking = false;
+  }
+  showStorageStatus();
+}
+
+function readNumber(raw, min, max, integer = false) {
+  const value = String(raw).trim();
+  if (!value) return null;
+  const pattern = integer ? /^\d+$/ : /^(?:\d+(?:[.,]\d+)?|[.,]\d+)$/;
+  const parsed = Number(value.replace(',', '.'));
+  return pattern.test(value) && Number.isFinite(parsed) && parsed >= min && parsed <= max ? parsed : NaN;
+}
+
+function paint(element, tone, title = '', detail = '') {
+  element.hidden = !title;
+  element.className = 'result ' + element.dataset.result + (tone ? ' ' + tone : '');
+  if (element.firstElementChild?.textContent === title && (element.children[1]?.textContent ?? '') === detail) return;
+  const heading = document.createElement('strong');
+  heading.textContent = title;
+  element.replaceChildren(heading);
+  if (detail) {
+    const note = document.createElement('span');
+    note.className = 'result-note';
+    note.textContent = detail;
+    element.append(note);
+  }
+}
+
+function getAttendance(total, held, missed, requirement) {
+  if (held !== null && total !== null && held > total) {
+    return { tone: 'bad', title: 'Yapılan ders, toplam dersi aşamaz.', invalid: 'held' };
+  }
+  if (missed !== null && held !== null && missed > held) {
+    return { tone: 'bad', title: 'Devamsızlık, yapılan dersi aşamaz.', invalid: 'missed' };
+  }
+  if (total === null) return { title: 'Toplam ders sayısını gir.' };
+  const allowance = Math.floor(total * (100 - requirement) / 100 + epsilon);
+  if (missed === null || held === null) {
+    return { title: 'Toplam hak ' + format(allowance) + ' ders', detail: 'Kalan hak için yapılan ders ve devamsızlık sayılarını gir.' };
+  }
+
+  const remaining = allowance - missed;
+  const rate = held === 0 ? '—' : asPercent((held - missed) / held * 100);
+  const detail = 'Toplam hak ' + format(allowance) + ' · Kullanılan ' + format(missed)
+    + ' · Kalan ' + format(remaining) + ' · Devam oranı ' + rate;
+  if (remaining < 0) return { tone: 'bad', title: 'DZ · Final ve bütünlemeye giremez', detail, blocked: true, risk: true };
+  if (remaining === 0) return { tone: 'bad', title: 'DZ riski · Devamsızlık hakkı doldu', detail, risk: true };
+  return { tone: remaining === 1 ? 'warn' : 'good', title: 'Kalan hak ' + format(remaining) + ' ders', detail };
+}
+
+function requiredExam(midterm, weight, settings, blocked, exam) {
+  if (blocked) return { tone: 'bad', title: 'DZ · Final ve bütünlemeye giremez' };
+  if (Number.isNaN(midterm) || Number.isNaN(weight)) return { tone: 'bad', title: 'Vize ve ağırlık 0–100 arasında olmalı.' };
+  if (midterm === null) return { title: 'Gereken ' + exam + ' notu için vize notunu gir.' };
+  const target = Math.max(settings.target, settings.failBelow);
+  const base = midterm * weight / 100;
+  const finalWeight = (100 - weight) / 100;
+  const raw = finalWeight > 0
+    ? Math.max(0, Math.ceil((target - base) / finalWeight - epsilon))
+    : (base + epsilon >= target ? 0 : Infinity);
+  const required = Math.max(raw, settings.finalMin);
+  if (required > 100) {
+    const highestHbn = base + 100 * finalWeight;
+    const passingBlocked = target <= defaults.target || highestHbn + epsilon < settings.failBelow;
+    const impossible = exam === 'bütünleme' ? 'Bütünlemeyle de geçilemez.'
+      : passingBlocked ? 'Bu vize ile geçmek mümkün değil, bütünleme gerekir.' : 'Bu vize ile hedef HBN’ye ulaşılamaz.';
+    return {
+      tone: 'bad', title: impossible,
+      detail: Number.isFinite(raw) ? 'Hedef HBN ' + format(target) + ' için gereken ' + exam + ' notu ' + format(raw) + '.'
+        : 'Final ağırlığı %0 ve vize katkısı ' + format(target) + ' HBN hedefinin altında.'
+    };
+  }
+  const notes = [];
+  if (raw < settings.finalMin) notes.push('Ortalama için ' + format(raw) + ' yeterli ama kural gereği en az ' + format(settings.finalMin) + '.');
+  if (settings.target < settings.failBelow) notes.push('Hesapta FF sınırı olan ' + format(settings.failBelow) + ' esas alındı.');
+  return {
+    tone: required >= 80 ? 'warn' : 'good',
+    title: 'Gereken en düşük ' + exam + ' · ' + format(required),
+    detail: notes.join(' ')
+  };
+}
+
+function predictedResult(midterm, final, weight, settings, blocked) {
+  if ([midterm, final, weight].some(Number.isNaN)) return { tone: 'bad', title: 'Notlar ve ağırlık 0–100 arasında olmalı.' };
+  if (final === null) return {};
+  if (midterm === null) return { title: 'HBN için vize notunu da gir.' };
+  const hbn = (midterm * weight + final * (100 - weight)) / 100;
+  let status = 'Geçer';
+  if (blocked) {
+    status = 'DZ';
+  } else if (final < settings.finalMin) {
+    status = 'Final barajının altında';
+  } else if (hbn + epsilon < settings.failBelow) {
+    status = 'HBN FF sınırının altında';
+  }
+  const failed = status !== 'Geçer';
+  const tone = failed ? 'bad' : (hbn + epsilon < settings.target ? 'warn' : 'good');
+  return {
+    tone, title: 'Tahmini HBN ' + format(hbn) + ' · ' + status, failed
+  };
+}
+
+function updateCourse(card, course) {
+  const { settings } = state;
+  const values = {
+    midterm: readNumber(course.midterm, 0, 100),
+    final: readNumber(course.final, 0, 100),
+    weight: readNumber(course.weight, 0, 100),
+    total: readNumber(course.total, 1, Number.MAX_SAFE_INTEGER, true),
+    held: readNumber(course.held, 0, Number.MAX_SAFE_INTEGER, true),
+    missed: readNumber(course.missed, 0, Number.MAX_SAFE_INTEGER, true),
+    credits: readNumber(course.credits, 0, Number.MAX_SAFE_INTEGER)
+  };
+  const { midterm, final, total, held, missed, credits } = values;
+  const weight = values.weight ?? settings.weight;
+  const attendance = Number.isNaN(total)
+    ? { tone: 'bad', title: 'Toplam ders için pozitif bir tam sayı gir.' }
+    : [held, missed].some(Number.isNaN)
+      ? { tone: 'bad', title: 'Yapılan ders ve devamsızlık için negatif olmayan tam sayı gir.' }
+      : getAttendance(total, held, missed, settings[course.kind]);
+
+  Object.entries(values).forEach(([field, value]) => {
+    card.querySelector('[data-field="' + field + '"]').setAttribute('aria-invalid', String(Number.isNaN(value) || attendance.invalid === field));
+  });
+  card.querySelector('[data-field="weight"]').placeholder = format(settings.weight);
+  card.querySelector('.weight-output').textContent = Number.isNaN(weight) ? 'Final · —' : 'Final · ' + asPercent(100 - weight);
+
+  const needed = requiredExam(midterm, weight, settings, attendance.blocked, 'final');
+  const predicted = predictedResult(midterm, final, weight, settings, attendance.blocked);
+  const makeup = requiredExam(midterm, weight, settings, attendance.blocked, 'bütünleme');
+  const makeupDetails = card.querySelector('.makeup');
+  if (predicted.failed && makeupDetails.dataset.failed !== 'true') makeupDetails.open = true;
+  makeupDetails.dataset.failed = String(Boolean(predicted.failed));
+  paint(card.querySelector('.needed'), needed.tone, needed.title, needed.detail);
+  paint(card.querySelector('.predicted'), predicted.tone, predicted.title);
+  paint(card.querySelector('.makeup-result'), makeup.tone, makeup.title, makeup.detail);
+  paint(card.querySelector('.attendance'), attendance.tone, attendance.title, attendance.detail);
+  card.dataset.risk = String(Boolean(attendance.risk));
+
+  const points = card.querySelector('.points');
+  const coefficient = settings.coefficients[course.letter];
+  if (Number.isNaN(credits)) {
+    paint(points, 'bad', 'AKTS için geçerli bir sayı gir.');
+  } else if (credits === null || coefficient === undefined) {
+    paint(points, '', 'GNO için AKTS ve harf notu gir.');
+  } else if (credits === 0) {
+    paint(points, '', '0 AKTS’li ders GNO’ya katılmaz.');
+  } else {
+    paint(points, '', format(credits * coefficient) + ' ağırlıklı puan', format(credits) + ' AKTS × ' + format(coefficient));
+  }
+}
+
+function updateSummary() {
+  const { courses, settings } = state;
+  let totalCredits = 0;
+  let totalPoints = 0;
+  for (const course of courses) {
+    const credits = readNumber(course.credits, 0, Number.MAX_SAFE_INTEGER);
+    const coefficient = settings.coefficients[course.letter];
+    if (credits > 0 && coefficient !== undefined) {
+      totalCredits += credits;
+      totalPoints += credits * coefficient;
+    }
+  }
+  const risk = courseList.querySelectorAll('[data-risk="true"]').length;
+  const average = totalCredits ? Math.round((totalPoints / totalCredits + epsilon) * 100) / 100 : null;
+  const honor = byId('honor');
+  const honorText = average === null ? 'AKTS ve harf notu bekleniyor'
+    : average >= settings.highHonor ? 'Yüksek Onur'
+    : average >= settings.honor ? 'Onur' : 'Onur sınırının altında';
+  byId('gpa').textContent = average === null ? '—' : twoDecimals.format(average);
+  byId('gpa-scale').textContent = ' / ' + twoDecimals.format(Math.max(...Object.values(settings.coefficients)));
+  if (honor.textContent !== honorText) honor.textContent = honorText;
+  honor.classList.toggle('honors', average !== null && average >= settings.honor);
+  byId('course-count').textContent = format(courses.length);
+  byId('credits-count').textContent = format(totalCredits);
+  byId('risk-count').textContent = format(risk);
+  byId('risk-stat').classList.toggle('risk', risk > 0);
+  byId('rules-summary').textContent = 'Hedef HBN ' + format(settings.target) + ' · Final barajı ' + format(settings.finalMin);
+  byId('empty').hidden = courses.length > 0;
+}
+
+function createCourseCard(course) {
+  const fragment = byId('course-template').content.cloneNode(true);
+  const card = fragment.firstElementChild;
+  const letterSelect = card.querySelector('[data-field="letter"]');
+  for (const letter of letters) letterSelect.add(new Option(letter, letter));
+  for (const field of card.querySelectorAll('[data-field]')) field.value = course[field.dataset.field];
+  for (const output of card.querySelectorAll('.result')) output.dataset.result = output.classList[1];
+  const update = (event) => {
+    const field = event.target.dataset.field;
+    if (!field) return;
+    course[field] = event.target.value;
+    dismissUndo();
+    updateCourse(card, course);
+    updateSummary();
+    saveState();
+  };
+  card.addEventListener('input', update);
+  card.querySelector('.delete').addEventListener('click', () => {
+    const index = state.courses.indexOf(course);
+    const neighbor = card.nextElementSibling ?? card.previousElementSibling;
+    state.courses.splice(index, 1);
+    card.remove();
+    dismissUndo();
+    renameCards();
+    updateSummary();
+    saveState();
+    (neighbor?.querySelector('.delete') ?? byId('add-course')).focus();
+  });
+  updateCourse(card, course);
+  return card;
+}
+
+function renameCards() {
+  Array.from(courseList.children).forEach((card, index) => {
+    const number = index + 1;
+    card.querySelector('.course-index').textContent = number;
+    card.querySelector('.course-name').setAttribute('aria-label', number + '. dersin adı');
+    card.querySelector('.delete').setAttribute('aria-label', number + '. dersi sil');
+    card.setAttribute('aria-label', number + '. ders');
+  });
+}
+
+function renderCourses() {
+  courseList.replaceChildren(...state.courses.map(createCourseCard));
+  renameCards();
+  updateSummary();
+}
+
+function addCourse() {
+  dismissUndo();
+  const course = blankCourse();
+  state.courses.push(course);
+  const card = createCourseCard(course);
+  courseList.append(card);
+  renameCards();
+  updateSummary();
+  saveState();
+  card.querySelector('.course-name').focus();
+}
+
+function dismissUndo() {
+  undoState = undefined;
+  byId('clear-toast').hidden = true;
+}
+
+function setupSettings() {
+  const grid = byId('grade-settings');
+  for (const letter of letters) {
+    const name = document.createElement('strong');
+    name.className = 'column-heading';
+    name.textContent = letter;
+    grid.append(name);
+    grid.append(settingInput('coeff-' + letter, letter + ' katsayısı'));
+  }
+}
+
+function settingInput(name, label) {
+  const input = document.createElement('input');
+  input.name = name;
+  input.type = 'text';
+  input.inputMode = 'decimal';
+  input.setAttribute('aria-label', label);
+  return input;
+}
+
+function fillSettings(settings) {
+  for (const input of settingsForm.querySelectorAll('input[name]')) {
+    const [group, letter] = input.name.split('-');
+    const value = group === 'coeff' ? settings.coefficients[letter] : settings[group];
+    input.value = String(value).replace('.', ',');
+    input.removeAttribute('aria-invalid');
+  }
+  updateDefaultWeight();
+  byId('settings-error').hidden = true;
+}
+
+function updateDefaultWeight() {
+  const weight = readNumber(settingsForm.elements.weight.value, 0, 100);
+  byId('settings-final-weight').value = weight === null || Number.isNaN(weight) ? '—' : format(100 - weight);
+}
+
+function saveSettings(event) {
+  event.preventDefault();
+  const fields = settingsForm.elements;
+  const settings = { coefficients: {} };
+  const error = byId('settings-error');
+  let invalidInput;
+  let message = '';
+  function settingValue(input, max) {
+    const value = readNumber(input.value, 0, max);
+    const valid = value !== null && !Number.isNaN(value);
+    input.setAttribute('aria-invalid', String(!valid));
+    if (!valid && !invalidInput) {
+      invalidInput = input;
+      const label = input.getAttribute('aria-label') ?? input.closest('label').textContent;
+      message = label + ' için 0–' + format(max) + ' arasında bir değer gir.';
+    }
+    return value;
+  }
+  for (const key of ['target', 'finalMin', 'weight', 'failBelow', 'theory', 'lab', 'honor', 'highHonor']) {
+    settings[key] = settingValue(fields[key], ['honor', 'highHonor'].includes(key) ? 4 : 100);
+  }
+  for (const letter of letters) {
+    settings.coefficients[letter] = settingValue(fields['coeff-' + letter], 4);
+  }
+  if (!invalidInput && settings.highHonor < settings.honor) {
+    invalidInput = fields.highHonor;
+    message = 'Yüksek Onur sınırı Onur sınırından düşük olamaz.';
+  }
+  if (invalidInput) {
+    error.textContent = message;
+    error.hidden = false;
+    invalidInput.setAttribute('aria-invalid', 'true');
+    invalidInput.focus();
+    return;
+  }
+  dismissUndo();
+  state.settings = settings;
+  Array.from(courseList.children).forEach((card, index) => updateCourse(card, state.courses[index]));
+  updateSummary();
+  saveState();
+  settingsDialog.close();
+}
+
+byId('add-course').addEventListener('click', addCourse);
+byId('empty-add').addEventListener('click', addCourse);
+byId('clear-all').addEventListener('click', () => {
+  if (undoState) return;
+  const previous = state;
+  state = { settings: defaults, courses: [] };
+  renderCourses();
+  saveState();
+  undoState = previous;
+  byId('clear-toast').hidden = false;
+});
+byId('undo').addEventListener('click', () => {
+  if (!undoState) return;
+  state = undoState;
+  dismissUndo();
+  renderCourses();
+  saveState();
+  byId('clear-all').focus();
+});
+byId('open-settings').addEventListener('click', () => {
+  fillSettings(state.settings);
+  settingsDialog.showModal();
+});
+byId('close-settings').addEventListener('click', () => settingsDialog.close());
+byId('reset-settings').addEventListener('click', () => fillSettings(defaults));
+settingsForm.elements.weight.addEventListener('input', updateDefaultWeight);
+settingsForm.addEventListener('submit', saveSettings);
+
+setupSettings();
+renderCourses();
+showStorageStatus();
+</script>
+</body>
+</html>
